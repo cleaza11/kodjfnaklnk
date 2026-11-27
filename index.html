@@ -602,8 +602,13 @@
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
   </div>
 
-  <div class="tool-btn" id="btnRadioAudio" title="Голосові сповіщення та сигнали КХ/УКХ" onclick="toggleRadioAudio()">
-    <svg viewBox="0 0 24 24"><path d="M4.9 19.1C2.5 16.7 2.5 12.8 4.9 10.4M19.1 19.1c2.4-2.4 2.4-6.3 0-8.7M7.8 16.2c-1.2-1.2-1.2-3.1 0-4.3M16.2 16.2c1.2-1.2 1.2-3.1 0-4.3"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg>
+  <div class="toolbar-group-split">
+    <div class="tool-btn btn-active" id="btnToggleTrails" title="Показати / приховати слід позаду цілі" onclick="toggleTrails()">
+      <svg viewBox="0 0 24 24"><path d="M3 17c4-4 6 2 10-2s4-8 8-8"/><circle cx="21" cy="7" r="2" fill="currentColor"/></svg>
+    </div>
+    <div class="tool-btn" id="btnRadioAudio" title="Голосові сповіщення та сигнали КХ/УКХ" onclick="toggleRadioAudio()">
+      <svg viewBox="0 0 24 24"><path d="M4.9 19.1C2.5 16.7 2.5 12.8 4.9 10.4M19.1 19.1c2.4-2.4 2.4-6.3 0-8.7M7.8 16.2c-1.2-1.2-1.2-3.1 0-4.3M16.2 16.2c1.2-1.2 1.2-3.1 0-4.3"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg>
+    </div>
   </div>
 
   <div class="tool-btn" title="Охопити всі цілі" onclick="fitAllTargets()">
@@ -683,6 +688,7 @@
 
   let isAdToolActive = false;
   let adLine = null;
+  let showTrails = true;
 
   let pendingTarget = null;
   let reaimTargetId = null;
@@ -822,6 +828,15 @@
     render();
   };
 
+  /* ================= ПЕРЕМИКАЧ СЛІДУ ПОЗАДУ ЦІЛІ ================= */
+  window.toggleTrails = () => {
+    showTrails = !showTrails;
+    const btn = document.getElementById('btnToggleTrails');
+    btn.classList.toggle('btn-active', showTrails);
+    showHint(showTrails ? "Слід (траса) позаду цілі УВІМКНЕНО" : "Слід (траса) позаду цілі ПРИХОВАНО");
+    render();
+  };
+
   /* ================= ПЕЛЕНГАТОР A-D ================= */
   window.toggleAdTool = () => {
     isAdToolActive = !isAdToolActive;
@@ -901,7 +916,7 @@
         if (layerObjects[t.id].cmdLine) {
           layerObjects[t.id].cmdLine.setLatLngs([[ref.lat, ref.lng], [t.lat, t.lng]]);
         }
-        if (layerObjects[t.id].trail) {
+        if (showTrails && layerObjects[t.id].trail) {
           const displaySegments = t.segments.map(s => [...s]);
           const lastSeg = displaySegments[displaySegments.length - 1];
           if (lastSeg.length === 0 || lastSeg[lastSeg.length - 1][0] !== t.lat) {
@@ -1160,7 +1175,7 @@
           }).addTo(map);
         }
 
-        if (t.segments && t.segments.length > 0) {
+        if (showTrails && t.segments && t.segments.length > 0) {
           const displaySegments = t.segments.map(s => [...s]);
           const lastSeg = displaySegments[displaySegments.length - 1];
           if (lastSeg.length === 0 || lastSeg[lastSeg.length - 1][0] !== t.lat) {
@@ -1208,7 +1223,7 @@
         `;
         tbody.appendChild(tr);
       } else {
-        if (t.segments && t.segments.length > 0) {
+        if (showTrails && t.segments && t.segments.length > 0) {
           layerObjects[t.id].trail = L.polyline(smoothMultiPath(t.segments), {
             color: '#8893a0', weight: 2.0, opacity: 0.8, smoothFactor: 0, className: 'trail-lost', interactive: false
           }).addTo(map);
