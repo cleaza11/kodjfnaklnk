@@ -603,7 +603,7 @@
   </div>
 
   <div class="toolbar-group-split">
-    <div class="tool-btn btn-active" id="btnToggleTrails" title="Показати / приховати слід позаду цілі" onclick="toggleTrails()">
+    <div class="tool-btn btn-active" id="btnToggleTrails" title="Лінії цілі: Слід + Вектор / Тільки вектор / Без ліній" onclick="toggleTrails()">
       <svg viewBox="0 0 24 24"><path d="M3 17c4-4 6 2 10-2s4-8 8-8"/><circle cx="21" cy="7" r="2" fill="currentColor"/></svg>
     </div>
     <div class="tool-btn" id="btnRadioAudio" title="Голосові сповіщення та сигнали КХ/УКХ" onclick="toggleRadioAudio()">
@@ -688,7 +688,11 @@
 
   let isAdToolActive = false;
   let adLine = null;
+
+  // Режими відображення ліній: 0 = Слід + Вектор, 1 = Тільки вектор, 2 = Без ліній
+  let lineDisplayMode = 0;
   let showTrails = true;
+  let showRays = true;
 
   let pendingTarget = null;
   let reaimTargetId = null;
@@ -828,12 +832,27 @@
     render();
   };
 
-  /* ================= ПЕРЕМИКАЧ СЛІДУ ПОЗАДУ ЦІЛІ ================= */
+  /* ================= ПЕРЕМИКАЧ СЛІДУ ТА ВЕКТОРА ЦІЛІ ================= */
   window.toggleTrails = () => {
-    showTrails = !showTrails;
+    lineDisplayMode = (lineDisplayMode + 1) % 3;
     const btn = document.getElementById('btnToggleTrails');
-    btn.classList.toggle('btn-active', showTrails);
-    showHint(showTrails ? "Слід (траса) позаду цілі УВІМКНЕНО" : "Слід (траса) позаду цілі ПРИХОВАНО");
+    btn.classList.remove('btn-active', 'btn-warn');
+
+    if (lineDisplayMode === 0) {
+      showTrails = true;
+      showRays = true;
+      btn.classList.add('btn-active');
+      showHint("Лінії: Слід + Вектор УВІМКНЕНО");
+    } else if (lineDisplayMode === 1) {
+      showTrails = false;
+      showRays = true;
+      btn.classList.add('btn-warn');
+      showHint("Лінії: Слід приховано (тільки вектор впереди)");
+    } else {
+      showTrails = false;
+      showRays = false;
+      showHint("Лінії: Слід та вектор ПРИХОВАНО");
+    }
     render();
   };
 
@@ -909,7 +928,7 @@
           layerObjects[t.id].marker.setLatLng([t.lat, t.lng]);
           layerObjects[t.id].marker.setIcon(createTargetIcon(t));
         }
-        if (layerObjects[t.id].ray) {
+        if (showRays && layerObjects[t.id].ray) {
           const rayEnd = getDestination(t.lat, t.lng, t.heading, 95);
           layerObjects[t.id].ray.setLatLngs([[t.lat, t.lng], rayEnd]);
         }
@@ -1160,10 +1179,12 @@
 
       if (t.active) {
         activeCount++;
-        const rayEnd = getDestination(t.lat, t.lng, t.heading, 95);
-        layerObjects[t.id].ray = L.polyline([[t.lat, t.lng], rayEnd], { 
-          color: '#555e6d', weight: 1.5, opacity: 0.7, interactive: false
-        }).addTo(map);
+        if (showRays) {
+          const rayEnd = getDestination(t.lat, t.lng, t.heading, 95);
+          layerObjects[t.id].ray = L.polyline([[t.lat, t.lng], rayEnd], { 
+            color: '#555e6d', weight: 1.5, opacity: 0.7, interactive: false
+          }).addTo(map);
+        }
 
         if ((t.command === 'CV' || t.command === 'ZABOR') && unitPosition.visible) {
           layerObjects[t.id].cmdLine = L.polyline([[ref.lat, ref.lng], [t.lat, t.lng]], {
