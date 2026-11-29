@@ -24,9 +24,12 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html {
       margin: 0; padding: 0; width: 100%; height: 100%;
+      height: 100dvh;
       overflow: hidden; background: #1c2128;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
     }
 
     #map { width: 100%; height: 100%; cursor: crosshair; touch-action: none; background: #cdd4dc; }
@@ -56,7 +59,7 @@
       pointer-events: auto; cursor: pointer;
     }
     .readiness-row { display: flex; align-items: center; gap: 6px; }
-    .readiness-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fa84f; }
+    .readiness-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fa84f; flex-shrink: 0; }
     .readiness-dot.alert { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
     .readiness-dot.warn { background: #f5a623; }
     .ad-readout {
@@ -356,6 +359,147 @@
       color: #fff; padding: 8px 18px; border-radius: 20px; font-size: 12px;
       font-weight: 700; z-index: 1300; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
       pointer-events: none; border: 1px solid rgba(255,255,255,0.25); text-align: center;
+    }
+
+    /* =========================================================================
+       МОБІЛЬНА ОПТИМІЗАЦІЯ (ТІЛЬКИ ДЛЯ ЕКРАНІВ <= 768px, ПК-ВЕРСІЯ НЕЗМІННА)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      /* Збільшені кнопки правої панелі для зручного натискання пальцем */
+      .right-toolbar {
+        right: calc(8px + env(safe-area-inset-right));
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        gap: 6px;
+      }
+      .toolbar-group-split {
+        gap: 6px;
+      }
+      .tool-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+      .tool-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .status-conn-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 13px;
+      }
+
+      /* Верхня панель та таблиця з горизонтальним скролом без злипання колонок */
+      .panel-header {
+        padding: 10px 12px;
+        justify-content: space-between;
+      }
+      .panel-toggle {
+        font-size: 10.5px;
+        padding-right: 65px;
+      }
+      .clock {
+        right: calc(10px + env(safe-area-inset-right));
+        font-size: 11px;
+      }
+      .table-container {
+        max-height: 24vh;
+      }
+      table {
+        table-layout: auto;
+        min-width: 540px;
+      }
+      th, td {
+        padding: 7px 8px;
+        font-size: 11.5px;
+      }
+      .btn-action {
+        width: 32px;
+        height: 32px;
+        margin-left: 4px;
+        border-radius: 6px;
+      }
+      .btn-action svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Інфопанель обраної цілі */
+      .target-top-bar {
+        top: calc(42px + env(safe-area-inset-top));
+        width: 96vw;
+        padding: 6px;
+        gap: 5px;
+        font-size: 11px;
+      }
+      .top-bar-cell {
+        padding: 4px 6px;
+      }
+      .top-bar-btn {
+        height: 32px;
+        min-width: 34px;
+        padding: 0 8px;
+        font-size: 11.5px;
+      }
+
+      /* Баннер готовності внизу зліва (не перекриває праву панель) */
+      .readiness-banner {
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        left: calc(8px + env(safe-area-inset-left));
+        max-width: calc(100vw - 115px);
+        padding: 7px 10px;
+        font-size: 10.5px;
+      }
+      .ad-readout {
+        font-size: 10.5px;
+      }
+
+      /* Підказки HUD */
+      .hud-hint {
+        top: auto;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        width: 88vw;
+        max-width: 360px;
+        font-size: 11.5px;
+        padding: 8px 14px;
+      }
+
+      /* Модальні вікна — font-size 16px запобігає автозуму в iOS Safari */
+      .virazh-modal {
+        width: 94vw;
+        padding: 16px;
+        max-height: 82dvh;
+      }
+      .modal-close {
+        padding: 4px 10px;
+        font-size: 20px;
+      }
+      .modal-row input, .modal-row select {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+      .btn-v {
+        padding: 12px 10px;
+        font-size: 12px;
+      }
+      .pvs-radio-chip {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .cmd-btn {
+        padding: 12px 8px;
+        font-size: 12px;
+      }
+
+      /* Контекстне меню (по довгому натисканню на ціль) */
+      .context-menu {
+        min-width: 220px;
+        font-size: 14px;
+      }
+      .context-item {
+        padding: 12px 14px;
+      }
     }
   </style>
 </head>
@@ -661,7 +805,14 @@
     wmLayer.appendChild(node);
   }
 
-  /* ================= ОПОРНА ТОЧКА СВОГО ПІДРОЗДІЛУ (ВИМКНЕНА ПРИ ВХОДІ) ================= */
+  /* Автоматичне згортання верхньої таблиці при вході з мобільного пристрою */
+  if (window.innerWidth <= 768) {
+    const panel = document.getElementById('mainTopPanel');
+    panel.classList.add('collapsed');
+    panel.querySelector('.panel-toggle').innerText = "▲ СПИСОК ПОВІТРЯНИХ ЦІЛЕЙ (РОЗГОРНУТИ)";
+  }
+
+  /* ================= ОПОРНА ТОЧКА СВОГО ПІДРОЗДІЛУ ================= */
   let unitPosition = {
     visible: false,
     name: "1 п.г. ПЗРК (Опорна точка)",
@@ -681,15 +832,12 @@
   let contextTargetId = null;
   let extrapolationCircles = {};
 
-  // Режими формуляра:
-  // '3' = повний, '2' = номер+належність+джерело, '1' = тільки номер, 'T' = тільки назва/тип цілі, '0' = тільки знак
   const formularModes = ['3', '2', '1', 'T', '0'];
   let formularModeIdx = 0;
 
   let isAdToolActive = false;
   let adLine = null;
 
-  // Режими відображення ліній: 0 = Слід + Вектор, 1 = Тільки вектор, 2 = Без ліній
   let lineDisplayMode = 0;
   let showTrails = true;
   let showRays = true;
@@ -864,7 +1012,7 @@
     if (isAdToolActive) {
       btn.classList.add('btn-active');
       readout.style.display = 'block';
-      showHint("Режим A-D: наводьте курсор для виміру азимута і дальності");
+      showHint("Режим A-D: торкайтесь або ведіть по карті для виміру A і D");
     } else {
       btn.classList.remove('btn-active');
       readout.style.display = 'none';
@@ -1216,6 +1364,22 @@
           openTargetContextMenu(t.id, e.originalEvent.clientX, e.originalEvent.clientY);
         });
 
+        /* Довге натискання пальцем на маркер (альтернатива правому кліку на мобільних) */
+        const el = layerObjects[t.id].marker.getElement();
+        if (el) {
+          let pressTimer = null;
+          el.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+              const touch = e.touches[0];
+              pressTimer = setTimeout(() => {
+                openTargetContextMenu(t.id, touch.clientX, touch.clientY);
+              }, 550);
+            }
+          }, { passive: true });
+          el.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
+          el.addEventListener('touchmove', () => clearTimeout(pressTimer), { passive: true });
+        }
+
         renderedRows++;
         const tr = document.createElement('tr');
         const badgeClass = t.aff === 'ПП' ? 'badge-pp' : (t.aff === 'ЗЛ' ? 'badge-zl' : 'badge-nv');
@@ -1289,8 +1453,8 @@
   function openTargetContextMenu(id, x, y) {
     contextTargetId = id;
     const menu = document.getElementById('targetContextMenu');
-    menu.style.left = Math.min(x, window.innerWidth - 205) + 'px';
-    menu.style.top = Math.min(y, window.innerHeight - 230) + 'px';
+    menu.style.left = Math.min(x, window.innerWidth - 230) + 'px';
+    menu.style.top = Math.min(y, window.innerHeight - 280) + 'px';
     menu.style.display = 'flex';
   }
 
@@ -1444,7 +1608,7 @@
     closeModal('settingsModal');
     isMovingUnitMode = true;
     document.body.classList.add('aiming-mode');
-    showHint("Клікніть на карті для встановлення Опорної Точки підрозділу");
+    showHint("Натисніть на карті для встановлення Опорної Точки підрозділу");
   };
 
   window.confirmAddTarget = () => {
@@ -1457,7 +1621,7 @@
     closeModal('targetModal');
     isAddingMode = true;
     document.body.classList.add('aiming-mode');
-    showHint(addId ? `КЛІК 1: Вкажіть точку виявлення борта ${addId}` : 'КЛІК 1: Вкажіть точку виявлення цілі на карті');
+    showHint(addId ? `ТОЧКА 1: Вкажіть місце виявлення борта ${addId}` : 'ТОЧКА 1: Вкажіть місце виявлення цілі на карті');
     window.tempAddSpeed = addSpeed;
   };
 
@@ -1534,8 +1698,14 @@
   };
 
   window.toggleFullscreen = () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-    else if (document.exitFullscreen) document.exitFullscreen();
+    if (!document.fullscreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
   };
 
   window.clearAll = () => {
@@ -1561,7 +1731,7 @@
   window.startReaim = (id) => {
     reaimTargetId = id;
     document.body.classList.add('aiming-mode');
-    showHint(`1 КЛІК: натисніть у точку, куди переставити борт ${id}`);
+    showHint(`Натисніть у точку, куди переставити борт ${id}`);
   };
 
   window.focusTarget = (id) => {
@@ -1592,7 +1762,7 @@
     restoringTargetId = id;
     restoringStep = 1;
     document.body.classList.add('aiming-mode');
-    showHint(`КЛІК 1: Вкажіть нове положення борта ${id} на карті`);
+    showHint(`ТОЧКА 1: Вкажіть нове положення борта ${id} на карті`);
   };
 
   window.deleteTarget = (id) => {
@@ -1656,7 +1826,7 @@
           interactive: false
         }).addTo(map);
         restoringStep = 2;
-        showHint(`КЛІК 2: Вкажіть новий курс для борта ${t.id}`);
+        showHint(`ТОЧКА 2: Вкажіть новий курс для борта ${t.id}`);
       } else if (restoringStep === 2) {
         const heading = calculateHeading(restoreStartPos, e.latlng);
         t.lat = restoreStartPos[0]; t.lng = restoreStartPos[1];
@@ -1690,7 +1860,7 @@
           icon: createTargetIcon(pendingTarget),
           interactive: false
         }).addTo(map);
-        showHint('КЛІК 2: Вкажіть вектор польоту');
+        showHint('ТОЧКА 2: Вкажіть вектор польоту');
       } else {
         pendingTarget.lat = e.latlng.lat;
         pendingTarget.lng = e.latlng.lng;
@@ -1730,40 +1900,41 @@
     }
   });
 
-  map.on('mousemove', function(e) {
+  /* Спільна функція оновлення курсору/пальця на карті */
+  function handlePointerMove(latlng) {
     if (isAdToolActive) {
       const ref = getReferencePoint();
-      const az = calcGeoBearing(ref.lat, ref.lng, e.latlng.lat, e.latlng.lng);
-      const dist = calcGeoDistanceKm(ref.lat, ref.lng, e.latlng.lat, e.latlng.lng);
+      const az = calcGeoBearing(ref.lat, ref.lng, latlng.lat, latlng.lng);
+      const dist = calcGeoDistanceKm(ref.lat, ref.lng, latlng.lat, latlng.lng);
       document.getElementById('adReadout').innerText = `A-D: A ${az}° | D ${dist.toFixed(1)} км`;
       if (adLine) map.removeLayer(adLine);
-      adLine = L.polyline([[ref.lat, ref.lng], [e.latlng.lat, e.latlng.lng]], {
+      adLine = L.polyline([[ref.lat, ref.lng], [latlng.lat, latlng.lng]], {
         color: '#2563eb', weight: 1.5, dashArray: '4, 4', interactive: false
       }).addTo(map);
     }
 
     if (restoringTargetId && restoringStep === 2 && restoreStartPos && tempPreviewMarker) {
-      const targetH = calculateHeading(restoreStartPos, e.latlng);
+      const targetH = calculateHeading(restoreStartPos, latlng);
       const t = targets.find(x => x.id === restoringTargetId);
       tempPreviewMarker.setIcon(createTargetIcon({ ...t, heading: targetH }));
       if (tempGuideLine) map.removeLayer(tempGuideLine);
-      tempGuideLine = L.polyline([restoreStartPos, [e.latlng.lat, e.latlng.lng]], {
+      tempGuideLine = L.polyline([restoreStartPos, [latlng.lat, latlng.lng]], {
         color: '#d91b2b', weight: 1.8, opacity: 0.8, interactive: false
       }).addTo(map);
-      showHint(`ВЕКТОР: ${Math.round(targetH)}° (Клікніть 1 раз для підтвердження)`);
+      showHint(`ВЕКТОР: ${Math.round(targetH)}° (Натисніть для підтвердження)`);
       return;
     }
 
     if (pendingTarget && tempPreviewMarker) {
-      const targetH = calculateHeading([pendingTarget.segments[0][0][0], pendingTarget.segments[0][0][1]], e.latlng);
+      const targetH = calculateHeading([pendingTarget.segments[0][0][0], pendingTarget.segments[0][0][1]], latlng);
       pendingTarget.heading = targetH;
-      tempPreviewMarker.setLatLng(e.latlng);
+      tempPreviewMarker.setLatLng(latlng);
       tempPreviewMarker.setIcon(createTargetIcon(pendingTarget));
       if (tempGuideLine) map.removeLayer(tempGuideLine);
-      tempGuideLine = L.polyline([pendingTarget.segments[0][0], [e.latlng.lat, e.latlng.lng]], {
+      tempGuideLine = L.polyline([pendingTarget.segments[0][0], [latlng.lat, latlng.lng]], {
         color: '#d91b2b', weight: 1.8, opacity: 0.8, interactive: false
       }).addTo(map);
-      showHint(`ВЕКТОР: ${Math.round(pendingTarget.heading)}° (Клікніть для фіксації)`);
+      showHint(`ВЕКТОР: ${Math.round(pendingTarget.heading)}° (Натисніть для фіксації)`);
       return;
     }
 
@@ -1772,15 +1943,29 @@
       if (t) {
         const currentSeg = t.segments[t.segments.length - 1];
         const lastP = (currentSeg && currentSeg.length > 0) ? currentSeg[currentSeg.length - 1] : [t.lat, t.lng];
-        const targetH = calculateHeading(lastP, e.latlng);
+        const targetH = calculateHeading(lastP, latlng);
         if (tempGuideLine) map.removeLayer(tempGuideLine);
-        tempGuideLine = L.polyline([lastP, [e.latlng.lat, e.latlng.lng]], {
+        tempGuideLine = L.polyline([lastP, [latlng.lat, latlng.lng]], {
           color: '#d91b2b', weight: 2, dashArray: '5, 5', opacity: 0.9, interactive: false
         }).addTo(map);
-        showHint(`НОВИЙ КУРС: ${Math.round(targetH)}° (ОДИН КЛІК по точці призначення)`);
+        showHint(`НОВИЙ КУРС: ${Math.round(targetH)}° (Натисніть у точку призначення)`);
       }
     }
+  }
+
+  map.on('mousemove', function(e) {
+    handlePointerMove(e.latlng);
   });
+
+  /* Сенсорне ведення пальцем по карті для A-D та прицілювання */
+  const mapEl = document.getElementById('map');
+  mapEl.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 1 && (isAdToolActive || pendingTarget || reaimTargetId || (restoringTargetId && restoringStep === 2))) {
+      const touch = e.touches[0];
+      const latlng = map.mouseEventToLatLng(touch);
+      handlePointerMove(latlng);
+    }
+  }, { passive: true });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
