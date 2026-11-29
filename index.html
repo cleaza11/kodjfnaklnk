@@ -365,39 +365,39 @@
        МОБІЛЬНА ОПТИМІЗАЦІЯ (ТІЛЬКИ ДЛЯ ЕКРАНІВ <= 768px, ПК-ВЕРСІЯ НЕЗМІННА)
        ========================================================================= */
     @media (max-width: 768px) {
-      /* Збільшені кнопки правої панелі для зручного натискання пальцем */
+      /* Компактні кнопки правої панелі (як на ПК) */
       .right-toolbar {
         right: calc(8px + env(safe-area-inset-right));
         bottom: calc(10px + env(safe-area-inset-bottom));
-        gap: 6px;
+        gap: 4px;
       }
       .toolbar-group-split {
-        gap: 6px;
+        gap: 4px;
       }
       .tool-btn {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        font-size: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        font-size: 10.5px;
       }
       .tool-btn svg {
-        width: 20px;
-        height: 20px;
+        width: 16px;
+        height: 16px;
       }
       .status-conn-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 13px;
+        width: 34px;
+        height: 34px;
+        font-size: 11px;
       }
 
       /* Верхня панель та таблиця з горизонтальним скролом без злипання колонок */
       .panel-header {
-        padding: 10px 12px;
+        padding: 8px 12px;
         justify-content: space-between;
       }
       .panel-toggle {
         font-size: 10.5px;
-        padding-right: 65px;
+        padding-right: 60px;
       }
       .clock {
         right: calc(10px + env(safe-area-inset-right));
@@ -408,47 +408,47 @@
       }
       table {
         table-layout: auto;
-        min-width: 540px;
+        min-width: 520px;
       }
       th, td {
-        padding: 7px 8px;
-        font-size: 11.5px;
+        padding: 6px 8px;
+        font-size: 11px;
       }
       .btn-action {
-        width: 32px;
-        height: 32px;
-        margin-left: 4px;
-        border-radius: 6px;
+        width: 26px;
+        height: 26px;
+        margin-left: 3px;
+        border-radius: 4px;
       }
       .btn-action svg {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
       }
 
       /* Інфопанель обраної цілі */
       .target-top-bar {
-        top: calc(42px + env(safe-area-inset-top));
+        top: calc(38px + env(safe-area-inset-top));
         width: 96vw;
-        padding: 6px;
-        gap: 5px;
+        padding: 4px 6px;
+        gap: 4px;
         font-size: 11px;
       }
       .top-bar-cell {
-        padding: 4px 6px;
+        padding: 3px 6px;
       }
       .top-bar-btn {
-        height: 32px;
-        min-width: 34px;
-        padding: 0 8px;
-        font-size: 11.5px;
+        height: 26px;
+        min-width: 28px;
+        padding: 0 6px;
+        font-size: 11px;
       }
 
       /* Баннер готовності внизу зліва (не перекриває праву панель) */
       .readiness-banner {
         bottom: calc(10px + env(safe-area-inset-bottom));
         left: calc(8px + env(safe-area-inset-left));
-        max-width: calc(100vw - 115px);
-        padding: 7px 10px;
+        max-width: calc(100vw - 95px);
+        padding: 6px 9px;
         font-size: 10.5px;
       }
       .ad-readout {
@@ -458,47 +458,47 @@
       /* Підказки HUD */
       .hud-hint {
         top: auto;
-        bottom: calc(74px + env(safe-area-inset-bottom));
-        width: 88vw;
-        max-width: 360px;
-        font-size: 11.5px;
-        padding: 8px 14px;
+        bottom: calc(64px + env(safe-area-inset-bottom));
+        width: 86vw;
+        max-width: 340px;
+        font-size: 11px;
+        padding: 7px 12px;
       }
 
       /* Модальні вікна — font-size 16px запобігає автозуму в iOS Safari */
       .virazh-modal {
         width: 94vw;
-        padding: 16px;
+        padding: 15px;
         max-height: 82dvh;
       }
       .modal-close {
-        padding: 4px 10px;
-        font-size: 20px;
+        padding: 4px 8px;
+        font-size: 19px;
       }
       .modal-row input, .modal-row select {
         font-size: 16px;
-        padding: 10px 12px;
+        padding: 8px 10px;
       }
       .btn-v {
-        padding: 12px 10px;
-        font-size: 12px;
+        padding: 10px 8px;
+        font-size: 11.5px;
       }
       .pvs-radio-chip {
-        padding: 8px 12px;
-        font-size: 13px;
+        padding: 6px 10px;
+        font-size: 12px;
       }
       .cmd-btn {
-        padding: 12px 8px;
-        font-size: 12px;
+        padding: 10px 8px;
+        font-size: 11.5px;
       }
 
       /* Контекстне меню (по довгому натисканню на ціль) */
       .context-menu {
-        min-width: 220px;
-        font-size: 14px;
+        min-width: 205px;
+        font-size: 13px;
       }
       .context-item {
-        padding: 12px 14px;
+        padding: 10px 12px;
       }
     }
   </style>
@@ -1453,8 +1453,8 @@
   function openTargetContextMenu(id, x, y) {
     contextTargetId = id;
     const menu = document.getElementById('targetContextMenu');
-    menu.style.left = Math.min(x, window.innerWidth - 230) + 'px';
-    menu.style.top = Math.min(y, window.innerHeight - 280) + 'px';
+    menu.style.left = Math.min(x, window.innerWidth - 215) + 'px';
+    menu.style.top = Math.min(y, window.innerHeight - 250) + 'px';
     menu.style.display = 'flex';
   }
 
