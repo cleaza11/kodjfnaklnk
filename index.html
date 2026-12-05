@@ -875,12 +875,12 @@
       interactive: false
     }).addTo(map);
 
-    /* Акуратний контур самої Запорізької області */
+    /* Акуратний темний напівпрозорий контур Запорізької області */
     zpBorderLayer = L.polygon(holeRings, {
       pane: 'zpMaskPane',
-      color: '#3b82f6',
-      weight: 2,
-      opacity: 0.85,
+      color: '#1e242d',
+      weight: 1.4,
+      opacity: 0.55,
       fill: false,
       interactive: false
     }).addTo(map);
