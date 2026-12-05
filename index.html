@@ -917,13 +917,13 @@
       btn.classList.add('btn-active');
       buildZpMaskLayers();
       map.fitBounds(zpBorderLayer.getBounds(), { padding: [18, 18] });
-      showHint("Режим фокусу: Запорізька область (інші регіони затемнено)");
+      showHint("Режим фокусу: Запорізька область (інші регіони затемнено)", 2000);
       loadExactZpBoundary();
     } else {
       btn.classList.remove('btn-active');
       if (zpMaskLayer) { map.removeLayer(zpMaskLayer); zpMaskLayer = null; }
       if (zpBorderLayer) { map.removeLayer(zpBorderLayer); zpBorderLayer = null; }
-      showHint("Затемнення інших регіонів вимкнено");
+      showHint("Затемнення інших регіонів вимкнено", 2000);
     }
   };
 
@@ -1413,11 +1413,28 @@
     return L.divIcon({ html: html, className: '', iconSize: [34, 34], iconAnchor: [17, 17] });
   }
 
-  function showHint(text) {
+  let hintTimeout = null;
+  function showHint(text, durationMs = 0) {
     const h = document.getElementById('hudHint');
-    h.innerText = text; h.style.display = 'block';
+    if (hintTimeout) {
+      clearTimeout(hintTimeout);
+      hintTimeout = null;
+    }
+    h.innerText = text;
+    h.style.display = 'block';
+    if (durationMs > 0) {
+      hintTimeout = setTimeout(() => {
+        hideHint();
+      }, durationMs);
+    }
   }
-  function hideHint() { document.getElementById('hudHint').style.display = 'none'; }
+  function hideHint() {
+    if (hintTimeout) {
+      clearTimeout(hintTimeout);
+      hintTimeout = null;
+    }
+    document.getElementById('hudHint').style.display = 'none';
+  }
 
   /* ================= ГОЛОВНИЙ РЕНДЕР ================= */
   function render() {
