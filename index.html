@@ -365,7 +365,6 @@
        МОБІЛЬНА ОПТИМІЗАЦІЯ (ТІЛЬКИ ДЛЯ ЕКРАНІВ <= 768px, ПК-ВЕРСІЯ НЕЗМІННА)
        ========================================================================= */
     @media (max-width: 768px) {
-      /* Компактні кнопки правої панелі (як на ПК) */
       .right-toolbar {
         right: calc(8px + env(safe-area-inset-right));
         bottom: calc(10px + env(safe-area-inset-bottom));
@@ -390,7 +389,6 @@
         font-size: 11px;
       }
 
-      /* Верхня панель та таблиця з горизонтальним скролом без злипання колонок */
       .panel-header {
         padding: 8px 12px;
         justify-content: space-between;
@@ -425,7 +423,6 @@
         height: 14px;
       }
 
-      /* Інфопанель обраної цілі */
       .target-top-bar {
         top: calc(38px + env(safe-area-inset-top));
         width: 96vw;
@@ -443,7 +440,6 @@
         font-size: 11px;
       }
 
-      /* Баннер готовності внизу зліва (не перекриває праву панель) */
       .readiness-banner {
         bottom: calc(10px + env(safe-area-inset-bottom));
         left: calc(8px + env(safe-area-inset-left));
@@ -455,7 +451,6 @@
         font-size: 10.5px;
       }
 
-      /* Підказки HUD */
       .hud-hint {
         top: auto;
         bottom: calc(64px + env(safe-area-inset-bottom));
@@ -465,7 +460,6 @@
         padding: 7px 12px;
       }
 
-      /* Модальні вікна — font-size 16px запобігає автозуму в iOS Safari */
       .virazh-modal {
         width: 94vw;
         padding: 15px;
@@ -492,7 +486,6 @@
         font-size: 11.5px;
       }
 
-      /* Контекстне меню (по довгому натисканню на ціль) */
       .context-menu {
         min-width: 205px;
         font-size: 13px;
@@ -742,8 +735,13 @@
     </div>
   </div>
 
-  <div class="tool-btn" title="Пошук населеного пункту або цілі" onclick="searchLocality()">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+  <div class="toolbar-group-split">
+    <div class="tool-btn" title="Пошук населеного пункту або цілі" onclick="searchLocality()">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+    </div>
+    <div class="tool-btn" id="btnZpFocus" title="Тільки Запорізька область (затемнити інші регіони)" onclick="toggleZaporizhzhiaFocus()">
+      ЗП
+    </div>
   </div>
 
   <div class="toolbar-group-split">
@@ -796,6 +794,11 @@
   }).setView([48.1, 35.4], 7);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
 
+  /* Окремий шар для затемнення інших регіонів (вище підкладки карти, нижче трас і маркерів цілей) */
+  map.createPane('zpMaskPane');
+  map.getPane('zpMaskPane').style.zIndex = 350;
+  map.getPane('zpMaskPane').style.pointerEvents = 'none';
+
   const watermarkHex = "0a1255e2";
   const wmLayer = document.getElementById('watermarkLayer');
   for (let i = 0; i < 42; i++) {
@@ -811,6 +814,118 @@
     panel.classList.add('collapsed');
     panel.querySelector('.panel-toggle').innerText = "▲ СПИСОК ПОВІТРЯНИХ ЦІЛЕЙ (РОЗГОРНУТИ)";
   }
+
+  /* ================= ФОКУС НА ЗАПОРІЗЬКІЙ ОБЛАСТІ (МАСКА ІНШИХ РЕГІОНІВ) ================= */
+  let isZpFocusActive = false;
+  let zpMaskLayer = null;
+  let zpBorderLayer = null;
+  let zpExactHoleRings = null;
+  let zpFetchAttempted = false;
+
+  const worldOuterRing = [
+    [90, -180],
+    [90, 180],
+    [-90, 180],
+    [-90, -180]
+  ];
+
+  /* Базовий контур Запорізької області (працює миттєво та автономно без мережі) */
+  const zpFallbackRing = [
+    [48.13, 35.14], [48.14, 35.32], [48.10, 35.52], [48.05, 35.72], [48.04, 35.92],
+    [47.97, 36.12], [47.88, 36.22], [47.78, 36.38], [47.74, 36.58], [47.62, 36.68],
+    [47.52, 36.85], [47.42, 37.05], [47.26, 37.14], [47.12, 37.18], [46.96, 37.15],
+    [46.88, 37.05], [46.78, 36.85], [46.63, 36.77], [46.74, 36.73], [46.72, 36.52],
+    [46.67, 36.32], [46.52, 36.18], [46.62, 36.12], [46.56, 35.85], [46.46, 35.56],
+    [46.32, 35.32], [46.22, 35.12], [46.20, 34.86], [46.35, 34.72], [46.52, 34.68],
+    [46.72, 34.64], [46.92, 34.60], [47.12, 34.54], [47.24, 34.45], [47.34, 34.56],
+    [47.42, 34.36], [47.49, 34.38], [47.51, 34.65], [47.55, 34.95], [47.62, 35.14],
+    [47.61, 35.01], [47.72, 34.94], [47.84, 34.96], [47.92, 35.02], [48.03, 35.02],
+    [48.13, 35.14]
+  ];
+
+  function extractRingsFromGeoJson(geojson) {
+    const rings = [];
+    if (!geojson) return rings;
+    if (geojson.type === 'Polygon') {
+      if (geojson.coordinates && geojson.coordinates[0]) {
+        rings.push(geojson.coordinates[0].map(c => [c[1], c[0]]));
+      }
+    } else if (geojson.type === 'MultiPolygon') {
+      geojson.coordinates.forEach(poly => {
+        if (poly && poly[0]) {
+          rings.push(poly[0].map(c => [c[1], c[0]]));
+        }
+      });
+    }
+    return rings;
+  }
+
+  function buildZpMaskLayers() {
+    if (zpMaskLayer) { map.removeLayer(zpMaskLayer); zpMaskLayer = null; }
+    if (zpBorderLayer) { map.removeLayer(zpBorderLayer); zpBorderLayer = null; }
+
+    const holeRings = zpExactHoleRings || [zpFallbackRing];
+
+    /* Напівпрозоре темне покриття на всі регіони, крім Запорізької області */
+    zpMaskLayer = L.polygon([worldOuterRing, ...holeRings], {
+      pane: 'zpMaskPane',
+      stroke: false,
+      fillColor: '#090c10',
+      fillOpacity: 0.65,
+      interactive: false
+    }).addTo(map);
+
+    /* Акуратний контур самої Запорізької області */
+    zpBorderLayer = L.polygon(holeRings, {
+      pane: 'zpMaskPane',
+      color: '#3b82f6',
+      weight: 2,
+      opacity: 0.85,
+      fill: false,
+      interactive: false
+    }).addTo(map);
+  }
+
+  async function loadExactZpBoundary() {
+    if (zpFetchAttempted || zpExactHoleRings) return;
+    zpFetchAttempted = true;
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?q=%D0%97%D0%B0%D0%BF%D0%BE%D1%80%D1%96%D0%B7%D1%8C%D0%BA%D0%B0+%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C,+%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0&format=json&polygon_geojson=1&polygon_threshold=0.003&limit=1';
+      const resp = await fetch(url, { headers: { 'Accept-Language': 'uk' } });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && data[0] && data[0].geojson) {
+        const rings = extractRingsFromGeoJson(data[0].geojson);
+        if (rings.length > 0) {
+          zpExactHoleRings = rings;
+          if (isZpFocusActive) {
+            buildZpMaskLayers();
+            map.fitBounds(zpBorderLayer.getBounds(), { padding: [18, 18] });
+          }
+        }
+      }
+    } catch (e) {
+      /* У разі відсутності мережі використовується вбудований контур */
+    }
+  }
+
+  window.toggleZaporizhzhiaFocus = () => {
+    isZpFocusActive = !isZpFocusActive;
+    const btn = document.getElementById('btnZpFocus');
+
+    if (isZpFocusActive) {
+      btn.classList.add('btn-active');
+      buildZpMaskLayers();
+      map.fitBounds(zpBorderLayer.getBounds(), { padding: [18, 18] });
+      showHint("Режим фокусу: Запорізька область (інші регіони затемнено)");
+      loadExactZpBoundary();
+    } else {
+      btn.classList.remove('btn-active');
+      if (zpMaskLayer) { map.removeLayer(zpMaskLayer); zpMaskLayer = null; }
+      if (zpBorderLayer) { map.removeLayer(zpBorderLayer); zpBorderLayer = null; }
+      showHint("Затемнення інших регіонів вимкнено");
+    }
+  };
 
   /* ================= ОПОРНА ТОЧКА СВОГО ПІДРОЗДІЛУ ================= */
   let unitPosition = {
@@ -995,7 +1110,7 @@
       showTrails = false;
       showRays = true;
       btn.classList.add('btn-warn');
-      showHint("Лінії: Слід приховано (тільки вектор впереди)");
+      showHint("Лінії: Слід приховано (тільки вектор попереду)");
     } else {
       showTrails = false;
       showRays = false;
