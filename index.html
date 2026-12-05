@@ -917,13 +917,13 @@
       btn.classList.add('btn-active');
       buildZpMaskLayers();
       map.fitBounds(zpBorderLayer.getBounds(), { padding: [18, 18] });
-      showHint("Режим фокусу: Запорізька область (інші регіони затемнено)", 2000);
+      showHint("Режим фокусу: Запорізька область (інші регіони затемнено)");
       loadExactZpBoundary();
     } else {
       btn.classList.remove('btn-active');
       if (zpMaskLayer) { map.removeLayer(zpMaskLayer); zpMaskLayer = null; }
       if (zpBorderLayer) { map.removeLayer(zpBorderLayer); zpBorderLayer = null; }
-      showHint("Затемнення інших регіонів вимкнено", 2000);
+      showHint("Затемнення інших регіонів вимкнено");
     }
   };
 
@@ -1414,7 +1414,7 @@
   }
 
   let hintTimeout = null;
-  function showHint(text, durationMs = 0) {
+  function showHint(text, durationMs = 2000) {
     const h = document.getElementById('hudHint');
     if (hintTimeout) {
       clearTimeout(hintTimeout);
@@ -1740,7 +1740,7 @@
     closeModal('settingsModal');
     isMovingUnitMode = true;
     document.body.classList.add('aiming-mode');
-    showHint("Натисніть на карті для встановлення Опорної Точки підрозділу");
+    showHint("Натисніть на карті для встановлення Опорної Точки підрозділу", 0);
   };
 
   window.confirmAddTarget = () => {
@@ -1753,7 +1753,7 @@
     closeModal('targetModal');
     isAddingMode = true;
     document.body.classList.add('aiming-mode');
-    showHint(addId ? `ТОЧКА 1: Вкажіть місце виявлення борта ${addId}` : 'ТОЧКА 1: Вкажіть місце виявлення цілі на карті');
+    showHint(addId ? `ТОЧКА 1: Вкажіть місце виявлення борта ${addId}` : 'ТОЧКА 1: Вкажіть місце виявлення цілі на карті', 0);
     window.tempAddSpeed = addSpeed;
   };
 
@@ -1863,7 +1863,7 @@
   window.startReaim = (id) => {
     reaimTargetId = id;
     document.body.classList.add('aiming-mode');
-    showHint(`Натисніть у точку, куди переставити борт ${id}`);
+    showHint(`Натисніть у точку, куди переставити борт ${id}`, 0);
   };
 
   window.focusTarget = (id) => {
@@ -1894,7 +1894,7 @@
     restoringTargetId = id;
     restoringStep = 1;
     document.body.classList.add('aiming-mode');
-    showHint(`ТОЧКА 1: Вкажіть нове положення борта ${id} на карті`);
+    showHint(`ТОЧКА 1: Вкажіть нове положення борта ${id} на карті`, 0);
   };
 
   window.deleteTarget = (id) => {
@@ -1938,7 +1938,6 @@
       tempGuideLine = null;
       reaimTargetId = null;
       document.body.classList.remove('aiming-mode');
-      hideHint();
       render();
       return;
     }
@@ -1958,7 +1957,7 @@
           interactive: false
         }).addTo(map);
         restoringStep = 2;
-        showHint(`ТОЧКА 2: Вкажіть новий курс для борта ${t.id}`);
+        showHint(`ТОЧКА 2: Вкажіть новий курс для борта ${t.id}`, 0);
       } else if (restoringStep === 2) {
         const heading = calculateHeading(restoreStartPos, e.latlng);
         t.lat = restoreStartPos[0]; t.lng = restoreStartPos[1];
@@ -1992,7 +1991,7 @@
           icon: createTargetIcon(pendingTarget),
           interactive: false
         }).addTo(map);
-        showHint('ТОЧКА 2: Вкажіть вектор польоту');
+        showHint('ТОЧКА 2: Вкажіть вектор польоту', 0);
       } else {
         pendingTarget.lat = e.latlng.lat;
         pendingTarget.lng = e.latlng.lng;
@@ -2053,7 +2052,7 @@
       tempGuideLine = L.polyline([restoreStartPos, [latlng.lat, latlng.lng]], {
         color: '#d91b2b', weight: 1.8, opacity: 0.8, interactive: false
       }).addTo(map);
-      showHint(`ВЕКТОР: ${Math.round(targetH)}° (Натисніть для підтвердження)`);
+      showHint(`ВЕКТОР: ${Math.round(targetH)}° (Натисніть для підтвердження)`, 0);
       return;
     }
 
@@ -2066,7 +2065,7 @@
       tempGuideLine = L.polyline([pendingTarget.segments[0][0], [latlng.lat, latlng.lng]], {
         color: '#d91b2b', weight: 1.8, opacity: 0.8, interactive: false
       }).addTo(map);
-      showHint(`ВЕКТОР: ${Math.round(pendingTarget.heading)}° (Натисніть для фіксації)`);
+      showHint(`ВЕКТОР: ${Math.round(pendingTarget.heading)}° (Натисніть для фіксації)`, 0);
       return;
     }
 
@@ -2080,7 +2079,7 @@
         tempGuideLine = L.polyline([lastP, [latlng.lat, latlng.lng]], {
           color: '#d91b2b', weight: 2, dashArray: '5, 5', opacity: 0.9, interactive: false
         }).addTo(map);
-        showHint(`НОВИЙ КУРС: ${Math.round(targetH)}° (Натисніть у точку призначення)`);
+        showHint(`НОВИЙ КУРС: ${Math.round(targetH)}° (Натисніть у точку призначення)`, 0);
       }
     }
   }
